@@ -1,6 +1,6 @@
 {
   "name": "@xw/epub2md",
-  "version": "1.6.5",
+  "version": "1.6.6",
   "license": "MIT",
   "description": "A epub parser that also can convert epub to markdown using the command line",
   "exports": {

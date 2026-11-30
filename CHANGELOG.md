@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.6.6](https://github.com/uxiew/epub2MD/compare/v1.6.5...v1.6.6) (2026-11-30)
+
+
+### Bug Fixes
+
+* make the Deno build publishable on JSR ([#36](https://github.com/uxiew/epub2MD/pull/36)) ([9782dd1](https://github.com/uxiew/epub2MD/commit/9782dd1cd68544899c0a999ad4a37f31fda9e6c8))
+
+
+
 ## [1.6.5](https://github.com/uxiew/epub2MD/compare/v1.6.4...v1.6.5) (2026-11-25)
 
 
