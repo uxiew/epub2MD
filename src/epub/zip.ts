@@ -1,4 +1,10 @@
+import { Buffer } from 'node:buffer'
 import { Unzipped, unzipSync } from 'fflate'
+
+export type ZipFile = {
+  asText: () => string
+  asNodeBuffer: () => Buffer<ArrayBuffer>
+}
 
 export class Zip {
   private zip: Unzipped
@@ -6,7 +12,7 @@ export class Zip {
     this.zip = unzipSync(fileContent)
   }
 
-  getFile(path: string) {
+  getFile(path: string): ZipFile {
     let decoded: string
     try {
       decoded = decodeURIComponent(path)

@@ -2,7 +2,13 @@ import _ from 'lodash'
 import { parseXml } from './parseXml'
 import { parseLink } from '..'
 
-export function parseOpf(text: string) {
+export type Opf = {
+  manifest: Manifest
+  metadata: Metadata
+  spine: Record<string, number> | undefined
+}
+
+export function parseOpf(text: string): Opf {
   const object = parseXml(text) as any
   const manifest = object?.package?.manifest
   if (!manifest) throw new Error('manifest not found in opf')
@@ -15,9 +21,14 @@ export function parseOpf(text: string) {
     spine: parseSpine(spine)
   }
 }
-export type Opf = ReturnType<typeof parseOpf>
 
-function parseManifest(manifest: object) {
+export type ManifestItem = {
+  href: string
+  id: string
+  filename: string
+}
+
+function parseManifest(manifest: object): ManifestItem[] {
   const items = (manifest as any).item as any[] ?? []
   return items.map((item: any) => ({
     href: item['@href'] as string,
@@ -25,7 +36,6 @@ function parseManifest(manifest: object) {
     filename: parseLink(item['@href']).name,
   }))
 }
-export type ManifestItem = ReturnType<typeof parseManifest>[number]
 
 type Metadata = Partial<{
   title: string,
@@ -74,7 +84,7 @@ function parseSpine(spine: any) {
 export class Manifest implements Iterable<ManifestItem> {
   constructor(private manifest: ManifestItem[]) {}
 
-  [Symbol.iterator]() {
+  [Symbol.iterator](): ArrayIterator<ManifestItem> {
     return this.manifest[Symbol.iterator]()
   }
 
@@ -84,7 +94,7 @@ export class Manifest implements Iterable<ManifestItem> {
    * @param {string} href - The href link to resolve the item ID for.
    * @returns {string} The corresponding item ID from the manifest.
    */
-  getItemId(href: string) {
+  getItemId(href: string): string {
     const { name: tarName } = parseLink(href)
     const tarItem = this.manifest.find(item => {
       const { name } = parseLink(item.href)
@@ -93,7 +103,7 @@ export class Manifest implements Iterable<ManifestItem> {
     return tarItem?.id!
   }
 
-  getById(id: string) {
+  getById(id: string): ManifestItem | undefined {
     return this.manifest.find(item => item.id === id)
   }
 }

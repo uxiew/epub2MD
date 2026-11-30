@@ -8,19 +8,30 @@ import {
     readFileSync,
     statSync,
     writeFileSync,
-} from "fs";
-import { dirname } from "path";
-
-// Node's path.join() normalize explicitly-relative paths like "./index.ts" to
-// paths like "index.ts" which don't work as relative ES imports, so we do this.
-const join = (/** @type string[] */ ...parts) =>
-    parts.join("/").replace(/\/\//g, "/");
-
-// const targetFilesReg = /(?<!\.spec)\.ts$/
+} from "node:fs";
+import { dirname, join } from "node:path";
+import ts from "typescript";
 
 const projectRoot = process.cwd();
 const nodeSrcRoot = join(projectRoot, "src");
 const denoLibRoot = join(projectRoot, "dist");
+
+const resolveImport = (/** @type {string} */ nodePath, /** @type {string} */ target) => {
+    if (!/^\.\.?(?:\/|$)/.test(target)) {
+        return target;
+    }
+
+    const candidates = target.endsWith(".ts")
+        ? [target]
+        : [target + ".ts", target.replace(/\/$/, "") + "/index.ts"];
+
+    for (const candidate of candidates) {
+        if (statSync(join(dirname(nodePath), candidate), { throwIfNoEntry: false })?.isFile()) {
+            return candidate;
+        }
+    }
+    throw new Error(`Cannot resolve ${target} from ${nodePath}`);
+};
 
 const walkAndBuild = (/** @type string */ dir) => {
     for (const entry of readdirSync(join(nodeSrcRoot, dir), {
@@ -41,35 +52,14 @@ const walkAndBuild = (/** @type string */ dir) => {
 
             const nodeSource = readFileSync(nodePath, { encoding: "utf-8" });
 
-            const denoSource = nodeSource.replace(
-                /^(?:import|export)[\s\S]*?from\s*['"]([^'"]*)['"];?$/gm,
-                (line, target) => {
-
-                    const targetNodePath = join(dirname(nodePath), target);
-                    const targetNodePathIfFile = targetNodePath + ".ts";
-                    const targetNodePathIfDir = join(targetNodePath, "index.ts");
-
-                    if (/\.ts$/.test(targetNodePath)) {
-                        return line
-                    }
-
-                    try {
-                        if (statSync(targetNodePathIfFile)?.isFile()) {
-                            return line.replace(target, target + ".ts");
-                        }
-                        if (statSync(targetNodePathIfDir)?.isFile()) {
-                            return line.replace(target, join(target, "index.ts"));
-                        }
-                    } catch (error) {
-                        if (error?.code !== "ENOENT") {
-                            throw error;
-                        }
-                    }
-
-                    // console.warn(`Skipping non-resolvable import:\n  ${line}`);
-                    return line;
+            let denoSource = nodeSource;
+            const { importedFiles } = ts.preProcessFile(nodeSource);
+            for (const { fileName, pos, end } of importedFiles.reverse()) {
+                const target = resolveImport(nodePath, fileName);
+                if (target !== fileName) {
+                    denoSource = denoSource.slice(0, pos + 1) + target + denoSource.slice(end + 1);
                 }
-            );
+            }
 
             mkdirSync(dirname(denoPath), { recursive: true });
             writeFileSync(denoPath, denoSource, { encoding: "utf-8" });
@@ -78,4 +68,3 @@ const walkAndBuild = (/** @type string */ dir) => {
 };
 
 walkAndBuild("");
-
