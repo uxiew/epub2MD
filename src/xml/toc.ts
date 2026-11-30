@@ -113,11 +113,11 @@ export class Toc {
     }
   }
 
-  find(predicate: (item: TocItem) => unknown) {
+  find(predicate: (item: TocItem) => unknown): TocItem | undefined {
     for (const item of this.visitAll()) if (predicate(item)) return item
   }
 
-  getBySectionId(id: string) {
+  getBySectionId(id: string): TocItem | undefined {
     return this.find((item) => item.sectionId === id)
   }
 }

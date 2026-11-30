@@ -5,12 +5,19 @@ import { parseOpf } from './opf'
 import { parseToc } from './toc'
 import { Zip } from '../epub/zip'
 import type { Opf } from './opf'
+import type { Toc } from './toc'
 
 export { Toc } from './toc'
 export type { Opf } from './opf'
 export type { TocItem } from './toc'
 
-export function parseStructure(zip: Zip) {
+export type Structure = {
+  contentRoot: string
+  opf: Opf
+  toc: Toc | undefined
+}
+
+export function parseStructure(zip: Zip): Structure {
   const parse = new Parse(zip)
   const { opfPath, contentRoot } = parse.metaContainer()
   const opf = parse.opf(opfPath)
@@ -22,8 +29,6 @@ export function parseStructure(zip: Zip) {
     toc,
   }
 }
-
-export type Structure = ReturnType<typeof parseStructure>
 
 class Parse {
   constructor(private zip: Zip) {}

@@ -5,6 +5,7 @@ import _ from 'lodash'
 import parseSection, { Section } from '../parseSection'
 import { parseOptions, ParserOptions } from './options'
 import { Zip } from './zip'
+import type { ZipFile } from './zip'
 import { parseStructure } from '../xml'
 import type { Structure } from '../xml'
 
@@ -21,7 +22,7 @@ export class Epub {
     this.sections = this._resolveSections()
   }
 
-  getFile(filePath: string) {
+  getFile(filePath: string): ZipFile {
     const isAbsolute = filePath.startsWith('/')
     const absolutePath = isAbsolute
       ? filePath.slice(1)
@@ -88,7 +89,7 @@ export class Epub {
   }
 }
 
-export default function parse(pathOrFileContent: string | Buffer, options?: ParserOptions) {
+export default function parse(pathOrFileContent: string | Buffer, options?: ParserOptions): Epub {
   const { fileContent, parsedOptions } = parseOptions(pathOrFileContent, options)
   return new Epub(fileContent as Buffer, parsedOptions)
 }

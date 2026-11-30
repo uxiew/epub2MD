@@ -5,13 +5,13 @@
   "description": "A epub parser that also can convert epub to markdown using the command line",
   "exports": {
     ".": "./dist/index.ts",
-    "./mobi": "./dist/parseEpub.ts",
+    "./mobi": "./dist/epub/parseEpub.ts",
     "./parseLink": "./dist/parseLink.ts",
-    "./parseEpub": "./dist/parseEpub.ts",
+    "./parseEpub": "./dist/epub/parseEpub.ts",
     "./parseHTML": "./dist/parseHTML.ts"
   },
   "publish": {
-    "include": ["README.md", "CHANGELOG.md", "dist/*.ts"],
+    "include": ["README.md", "CHANGELOG.md", "dist/**/*.ts"],
     // You can just exclude the specific lockfile, or add the lockfile to your .gitignore. #566
     "exclude": ["pnpm-lock.yaml", "!dist"]
   }
